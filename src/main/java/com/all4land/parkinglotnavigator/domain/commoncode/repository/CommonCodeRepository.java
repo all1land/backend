@@ -65,6 +65,21 @@ public class CommonCodeRepository {
         return Boolean.TRUE.equals(exists);
     }
 
+    public boolean existsActiveChild(String rootCode, String code) {
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM tb_cmn_code child
+                    JOIN tb_cmn_code root ON root.id = child.parent_id
+                    WHERE root.parent_id IS NULL
+                      AND root.code = :rootCode AND root.state = 'ACTIVE'
+                      AND child.code = :code AND child.state = 'ACTIVE'
+                )
+                """;
+        return Boolean.TRUE.equals(
+                jdbcTemplate.queryForObject(sql, Map.of("rootCode", rootCode, "code", code), Boolean.class));
+    }
+
     public boolean hasChildren(Long id) {
         Boolean exists = jdbcTemplate.queryForObject(
                 "SELECT EXISTS (SELECT 1 FROM tb_cmn_code WHERE parent_id = :id)", Map.of("id", id), Boolean.class);
