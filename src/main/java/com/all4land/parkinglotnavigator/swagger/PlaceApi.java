@@ -22,6 +22,9 @@ public interface PlaceApi {
                     + "좌표계는 WGS84이며 경계선 위 장소도 포함하고 삭제된 장소는 제외한다. "
                     + "minLat < maxLat, minLon < maxLon이어야 하며 날짜변경선을 가로지르는 영역은 지원하지 않는다. "
                     + "keyword는 선택이며 장소명 또는 도로명 주소에 포함된 문자열로 검색한다. "
+                    + "categoryCode는 선택이며 GET /api/common-codes/PLACE_CATEGORY에서 조회한 활성 하위 코드로 정확히 검색한다. "
+                    + "생략 또는 빈 값은 전체 분류를 조회하며, 존재하지 않거나 비활성인 코드·다른 그룹 코드는 400을 반환한다. "
+                    + "keyword와 categoryCode는 AND 조건이고 list, markers, totalCnt에 동일하게 적용한다. "
                     + "centerLat/centerLon과 zoom은 선택 화면 정보이며 조회 범위나 정렬을 변경하지 않는다. "
                     + "DB id 오름차순으로 페이지를 나누고 totalCnt는 영역·검색 조건을 만족하는 전체 건수이다. "
                     + "list는 현재 페이지의 장소 상세 목록이며, markers는 검색 조건에 맞는 전체 장소의 지도 마커 목록이다.",
@@ -46,7 +49,7 @@ public interface PlaceApi {
                           "message": "성공적으로 요청을 처리했습니다.",
                           "data": {
                             "pagination": {"pageIndex": 1, "pageSize": 1, "pageNum": 2, "pageCnt": 1, "totalCnt": 2},
-                            "filter": {"keyword": "마곡", "minLat": 37.55, "minLon": 126.82,
+                            "filter": {"keyword": "마곡", "categoryCode": "RESTAURANT", "minLat": 37.55, "minLon": 126.82,
                                        "maxLat": 37.58, "maxLon": 126.85, "centerLat": 37.56, "centerLon": 126.83, "zoom": 15},
                             "list": [{"poiId": "1", "categoryCode": "RESTAURANT", "name": "마곡 목적지", "roadNameAddress": "서울 강서구 예시로 1",
                                       "lotNumberAddress": "서울 강서구 마곡동 1", "latitude": 37.56, "longitude": 126.83,
@@ -58,7 +61,7 @@ public interface PlaceApi {
                         """))),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "400",
-                description = "필수 경계 누락, 좌표 범위·경계 순서 오류, 페이지·검색어 오류 (COMMON_400_002)",
+                description = "필수 경계 누락, 좌표 범위·경계 순서 오류, 페이지·검색어·분류 코드 오류 (COMMON_400_002)",
                 content =
                         @Content(
                                 mediaType = "application/json",

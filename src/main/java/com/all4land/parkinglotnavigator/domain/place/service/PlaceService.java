@@ -1,5 +1,6 @@
 package com.all4land.parkinglotnavigator.domain.place.service;
 
+import com.all4land.parkinglotnavigator.domain.commoncode.repository.CommonCodeRepository;
 import com.all4land.parkinglotnavigator.domain.place.dto.PlaceCreateReqDTO;
 import com.all4land.parkinglotnavigator.domain.place.dto.PlaceListReqDTO;
 import com.all4land.parkinglotnavigator.domain.place.dto.PlaceListResDTO;
@@ -23,12 +24,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlaceService {
 
     private final PlaceRepository placeRepository;
+    private final CommonCodeRepository commonCodeRepository;
     private final Validator validator;
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PlaceListResDTO getPlaces(PlaceListReqDTO request) {
         if (request == null || !validator.validate(request).isEmpty()) {
             throw new BusinessException(EnCmmErrCode.VALIDATION_ERROR, "장소 조회 영역과 검색 조건을 확인해주세요.");
+        }
+        if (!request.getCategoryCode().isEmpty()
+                && !commonCodeRepository.existsActiveChild("PLACE_CATEGORY", request.getCategoryCode())) {
+            throw new BusinessException(EnCmmErrCode.VALIDATION_ERROR, "categoryCode는 PLACE_CATEGORY의 활성 하위 코드여야 합니다.");
         }
         var markers = placeRepository.findMarkersInBounds(request);
         List<PlaceResDTO> items = markers.isEmpty() ? List.of() : placeRepository.findInBounds(request);
@@ -40,6 +46,7 @@ public class PlaceService {
     private CmmFilterDTO appliedFilter(PlaceListReqDTO request) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("keyword", request.getKeyword());
+        values.put("categoryCode", request.getCategoryCode());
         values.put("minLat", request.getMinLat());
         values.put("minLon", request.getMinLon());
         values.put("maxLat", request.getMaxLat());
