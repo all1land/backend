@@ -31,6 +31,14 @@ public class PlaceListReqDTO {
         this.keyword = keyword == null ? "" : keyword.strip();
     }
 
+    @Schema(description = "장소 분류 코드 (PLACE_CATEGORY의 활성 하위 코드, 생략·빈 값은 전체 조회)", example = "CAFE", maxLength = 50)
+    @Size(max = 50) @Setter(AccessLevel.NONE)
+    private String categoryCode = "";
+
+    public void setCategoryCode(String categoryCode) {
+        this.categoryCode = categoryCode == null ? "" : categoryCode.strip();
+    }
+
     @DecimalMin("-90") @DecimalMax("90") @Schema(description = "지도 중심 위도 (선택, centerLon과 함께 전달)", example = "37.56")
     private Double centerLat;
 

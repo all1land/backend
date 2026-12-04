@@ -22,6 +22,7 @@ public class PlaceRepository {
     private static final String CONDITIONS = """
             FROM tb_place p
             WHERE p.deleted_at IS NULL
+              AND (:categoryCode = '' OR p.category_code = :categoryCode)
               AND p.location::geometry && ST_MakeEnvelope(:minLon, :minLat, :maxLon, :maxLat, 4326)
               AND ST_Y(p.location::geometry) BETWEEN :minLat AND :maxLat
               AND ST_X(p.location::geometry) BETWEEN :minLon AND :maxLon
@@ -121,7 +122,9 @@ public class PlaceRepository {
                 "maxLon",
                 request.getMaxLon(),
                 "keyword",
-                request.getKeyword());
+                request.getKeyword(),
+                "categoryCode",
+                request.getCategoryCode());
     }
 
     public Optional<PlaceResDTO> findById(Long id) {
